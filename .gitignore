@@ -1,0 +1,9 @@
+output/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.last_used.json
+logs/
+runtime/
+docs/note/
