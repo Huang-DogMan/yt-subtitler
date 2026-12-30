@@ -134,6 +134,9 @@ class Button(tk.Label):
 
 # ── TextInput ─────────────────────────────────────────────────
 
+PLACEHOLDER_X = 12  # The text starts at 9; the rest keeps the caret visible.
+
+
 class TextInput(tk.Frame):
     """A single-line input. The placeholder is a Label on top, so it never becomes part of the
     value."""
@@ -141,7 +144,8 @@ class TextInput(tk.Frame):
     def __init__(self, parent, variable, placeholder="", width_px=None):
         super().__init__(
             parent, bg=T.BG_OVERLAY, highlightthickness=1,
-            highlightbackground=T.BORDER_DEFAULT, highlightcolor=T.BORDER_DEFAULT,
+            # Tk also uses highlightcolor while the input inside has the focus.
+            highlightbackground=T.BORDER_DEFAULT, highlightcolor=T.ACCENT,
         )
         font = T.ui(T.TEXT_BASE)
         self.entry = tk.Entry(
@@ -158,19 +162,16 @@ class TextInput(tk.Frame):
             self, text=placeholder, font=font, fg=T.FG_SUBTLE, bg=T.BG_OVERLAY, bd=0,
             cursor="xterm",
         )
-        self._placeholder.place(x=9, rely=0.5, anchor="w")
+        self._placeholder.place(x=PLACEHOLDER_X, rely=0.5, anchor="w")
         self._placeholder.bind("<Button-1>", lambda _: self.entry.focus_set())
         variable.trace_add("write", _ignore_if_destroyed(self._sync_placeholder))
-        self.entry.bind("<FocusIn>", lambda _: self.configure(highlightbackground=T.ACCENT))
-        self.entry.bind(
-            "<FocusOut>", lambda _: self.configure(highlightbackground=T.BORDER_DEFAULT))
         self._sync_placeholder()
 
     def _sync_placeholder(self):
         if self._variable.get():
             self._placeholder.place_forget()
         else:
-            self._placeholder.place(x=9, rely=0.5, anchor="w")
+            self._placeholder.place(x=PLACEHOLDER_X, rely=0.5, anchor="w")
 
 
 class TextArea(tk.Frame):
@@ -179,7 +180,8 @@ class TextArea(tk.Frame):
     def __init__(self, parent, variable, placeholder=""):
         super().__init__(
             parent, bg=T.BG_OVERLAY, highlightthickness=1,
-            highlightbackground=T.BORDER_DEFAULT, highlightcolor=T.BORDER_DEFAULT,
+            # Tk also uses highlightcolor while the input inside has the focus.
+            highlightbackground=T.BORDER_DEFAULT, highlightcolor=T.ACCENT,
         )
         font = T.ui(T.TEXT_BASE)
         self.text = tk.Text(
@@ -203,9 +205,6 @@ class TextArea(tk.Frame):
         # Tab moves to the next field instead of typing a tab.
         self.text.bind("<Tab>", lambda _: self._move_focus(self.text.tk_focusNext()))
         self.text.bind("<Shift-Tab>", lambda _: self._move_focus(self.text.tk_focusPrev()))
-        self.text.bind("<FocusIn>", lambda _: self.configure(highlightbackground=T.ACCENT))
-        self.text.bind(
-            "<FocusOut>", lambda _: self.configure(highlightbackground=T.BORDER_DEFAULT))
         variable.trace_add("write", _ignore_if_destroyed(self._from_variable))
         self._from_variable()
         self.text.edit_reset()  # Ctrl+Z should not undo the text loaded at the start
@@ -236,7 +235,7 @@ class TextArea(tk.Frame):
         if self._variable.get():
             self._placeholder.place_forget()
         else:
-            self._placeholder.place(x=9, y=5)
+            self._placeholder.place(x=PLACEHOLDER_X, y=5)
 
 
 # ── Select ────────────────────────────────────────────────────
